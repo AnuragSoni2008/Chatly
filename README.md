@@ -60,3 +60,26 @@ Chatly is a full-stack real-time messaging application that enables users to com
               │                 │
            MongoDB          Cloudinary
         Message Storage     Image Storage
+
+
+## 📸 Screenshots
+
+### Login
+
+![Chatly Login](screenshots/login.png)
+
+### Sign Up
+
+![Chatly Sign Up](screenshots/signup.png)
+
+### Home Screen
+
+![Chatly Home Screen](screenshots/homescreen.png)
+
+### Chat Interface
+
+![Chatly Chat Interface](screenshots/chat.png)
+
+### Profile
+
+![Chatly Profile](screenshots/profile.png)
