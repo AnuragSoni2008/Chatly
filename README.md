@@ -44,42 +44,43 @@ Chatly is a full-stack real-time messaging application that enables users to com
 ## 🏗️ Architecture
 
 ```text
-                    Chatly
-                       │
-          ┌────────────┴────────────┐
-          │                         │
-     React Frontend          Node.js + Express
-          │                         │
-          │                    REST APIs
-          │                         │
-          │                    Socket.IO
-          │                         │
-          └────────────┬────────────┘
-                       │
-              ┌────────┴────────┐
-              │                 │
-           MongoDB          Cloudinary
-        Message Storage     Image Storage
-
+                         Chatly
+                           │
+             ┌─────────────┴─────────────┐
+             │                           │
+      React Frontend              Node.js + Express
+             │                           │
+             │                       REST APIs
+             │                           │
+             │                       Socket.IO
+             │                           │
+             └─────────────┬─────────────┘
+                           │
+                 ┌─────────┴─────────┐
+                 │                   │
+              MongoDB            Cloudinary
+                 │                   │
+           Message Storage       Image Storage
+```
 
 ## 📸 Screenshots
 
-### Login
+### 🔐 Login
 
 ![Chatly Login](screenshots/login.png)
 
-### Sign Up
+### 📝 Sign Up
 
 ![Chatly Sign Up](screenshots/signup.png)
 
-### Home Screen
+### 🏠 Home Screen
 
 ![Chatly Home Screen](screenshots/homescreen.png)
 
-### Chat Interface
+### 💬 Chat Interface
 
 ![Chatly Chat Interface](screenshots/chat.png)
 
-### Profile
+### 👤 Profile
 
 ![Chatly Profile](screenshots/profile.png)
