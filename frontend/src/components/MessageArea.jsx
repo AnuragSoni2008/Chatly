@@ -1,3 +1,4 @@
+import { getSocket } from "../socket";
 import React, { useEffect, useRef, useState } from 'react';
 import { IoIosArrowRoundBack } from "react-icons/io";
 import { IoClose, IoCheckmarkDone } from "react-icons/io5";
@@ -14,10 +15,10 @@ import SenderMessage from './SenderMessage';
 import ReceiverMessage from './ReceiverMessage';
 import axios from 'axios';
 import { serverUrl } from '../main';
-import { setMessages } from '../redux/messageSlice';
+import { setMessages, addMessage } from "../redux/messageSlice";
 
 function MessageArea() {
-  const { selectedUser, userData, socket, onlineUsers } = useSelector(state => state.user);
+  const { selectedUser, userData, onlineUsers } = useSelector(state => state.user);
   const { messages } = useSelector(state => state.message);
   const dispatch = useDispatch();
   
@@ -57,13 +58,26 @@ function MessageArea() {
 
   // Handle socket messages
   useEffect(() => {
-    socket?.on("newMessage", (mess) => {
-      if (mess.sender === selectedUser?._id || mess.receiver === selectedUser?._id) {
-        dispatch(setMessages([...messages, mess]));
-      }
-    });
-    return () => socket?.off("newMessage");
-  }, [messages, dispatch, socket, selectedUser]);
+    const socket = getSocket();
+
+    if (!socket || !selectedUser) return;
+
+    const handleNewMessage = (mess) => {
+        const senderId = String(mess.sender);
+        const receiverId = String(mess.receiver);
+        const selectedUserId = String(selectedUser._id);
+
+        if (senderId === selectedUserId || receiverId === selectedUserId) {
+            dispatch(addMessage(mess));
+        }
+    };
+
+    socket.on("newMessage", handleNewMessage);
+
+    return () => {
+        socket.off("newMessage", handleNewMessage);
+    };
+  }, [selectedUser, dispatch]);
 
   const handleImage = (e) => {
     const file = e.target.files[0];
@@ -105,7 +119,7 @@ function MessageArea() {
         { withCredentials: true }
       );
       
-      dispatch(setMessages([...messages, result.data]));
+      dispatch(addMessage(result.data));
       setInput("");
       setFrontendImage(null);
       setBackendImage(null);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
 import SignUp from './pages/SignUp'
@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
 import getOtherUsers from './customHooks/getOtherUsers'
-import { io } from "socket.io-client"
+import { connectSocket, disconnectSocket } from "./socket"
 import { serverUrl } from './main'
 import { setOnlineUsers } from './redux/userSlice'
 
@@ -18,28 +18,20 @@ function App() {
   let { userData } = useSelector(state => state.user)
   let dispatch = useDispatch()
 
-  const socketRef = useRef(null)
-
   useEffect(() => {
-    if (userData) {
-      const socketio = io(serverUrl, {
-        query: {
-          userId: userData?._id
-        }
-      })
+    if (!userData) return;
 
-      socketRef.current = socketio
+    const socket = connectSocket(userData._id);
 
-      socketio.on("getOnlineUsers", (users) => {
-        dispatch(setOnlineUsers(users))
-      })
+    socket.on("getOnlineUsers", (users) => {
+        dispatch(setOnlineUsers(users));
+    });
 
-      return () => {
-        socketio.close()
-        socketRef.current = null
-      }
-    }
-  }, [userData, dispatch])
+    return () => {
+        socket.off("getOnlineUsers");
+        disconnectSocket();
+    };
+  }, [userData, dispatch]);
 
   return (
     <Routes>
