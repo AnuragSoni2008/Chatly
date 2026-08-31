@@ -8,7 +8,8 @@ const userSlice = createSlice({
     otherUsers: null,
     selectedUser: null,
     onlineUsers: null,
-    searchData: null
+    searchData: null,
+    unreadCounts: {}
   },
 
   reducers: {
@@ -30,6 +31,15 @@ const userSlice = createSlice({
 
     setSearchData: (state, action) => {
       state.searchData = action.payload;
+    },
+
+    incrementUnread: (state, action) => {
+      const userId = action.payload;
+      state.unreadCounts[userId] = (state.unreadCounts[userId] || 0) + 1;
+    },
+
+    clearUnread: (state, action) => {
+      delete state.unreadCounts[action.payload];
     }
   }
 });
@@ -39,7 +49,9 @@ export const {
   setOtherUsers,
   setSelectedUser,
   setOnlineUsers,
-  setSearchData
+  setSearchData,
+  incrementUnread,
+  clearUnread
 } = userSlice.actions;
 
 export default userSlice.reducer;

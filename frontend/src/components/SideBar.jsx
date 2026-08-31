@@ -8,11 +8,11 @@ import { IoSettingsOutline } from "react-icons/io5";
 import { HiOutlineUsers } from "react-icons/hi2";
 import { serverUrl } from '../main';
 import axios from 'axios';
-import { setOtherUsers, setSearchData, setSelectedUser, setUserData } from '../redux/userSlice';
+import { setOtherUsers, setSearchData, setSelectedUser, setUserData, clearUnread } from '../redux/userSlice';
 import { useNavigate } from 'react-router-dom';
 
 function SideBar() {
-  const { userData, otherUsers, selectedUser, onlineUsers, searchData } = useSelector(state => state.user);
+  const { userData, otherUsers, selectedUser, onlineUsers, searchData, unreadCounts } = useSelector(state => state.user);
   const [search, setSearch] = useState(false);
   const [input, setInput] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
@@ -73,7 +73,15 @@ function SideBar() {
     }
   }, [input]);
 
+  // Unread messages are handled centrally in App.jsx.
+
   const onlineOtherUsers = otherUsers?.filter(user => onlineUsers?.includes(user._id)) || [];
+
+  // Open a conversation and clear its unread count
+  const handleSelectUser = (user) => {
+    dispatch(setSelectedUser(user));
+    dispatch(clearUnread(user._id));
+  };
 
   return (
     <div className={`lg:w-[30%] w-full h-full overflow-hidden lg:flex flex-col bg-white relative ${!selectedUser ? "flex" : "hidden"}`}>
@@ -165,7 +173,7 @@ function SideBar() {
                     key={user._id}
                     className="flex items-center gap-3 px-4 py-3 hover:bg-cyan-50 cursor-pointer transition-colors border-b border-gray-50 last:border-0"
                     onClick={() => {
-                      dispatch(setSelectedUser(user));
+                      handleSelectUser(user);
                       setInput("");
                       setSearch(false);
                     }}
@@ -208,7 +216,7 @@ function SideBar() {
               <div
                 key={user._id}
                 className="flex flex-col items-center gap-1.5 cursor-pointer group flex-shrink-0"
-                onClick={() => dispatch(setSelectedUser(user))}
+                onClick={() => handleSelectUser(user)}
               >
                 <div className="relative">
                   <div className="w-12 h-12 rounded-full overflow-hidden ring-2 ring-green-200 group-hover:ring-green-400 shadow-md transition-all group-hover:scale-105">
@@ -255,7 +263,7 @@ function SideBar() {
                     ? 'bg-cyan-50 border border-cyan-100 shadow-sm'
                     : 'hover:bg-gray-50 border border-transparent'
                   }`}
-                onClick={() => dispatch(setSelectedUser(user))}
+                onClick={() => handleSelectUser(user)}
               >
                 {/* Avatar */}
                 <div className="relative flex-shrink-0">
@@ -273,11 +281,19 @@ function SideBar() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <h3 className={`text-[15px] font-semibold truncate ${selectedUser?._id === user._id ? 'text-cyan-700' : 'text-gray-800'}`}>
-                      {user.name || user.userName}
-                    </h3>
+                            {user.name || user.userName}
+                        </h3>
+
+                    {/* WhatsApp-style unread message count */}
+                    {unreadCounts[user._id] > 0 && selectedUser?._id !== user._id && (
+                      <span className="ml-2 min-w-[20px] h-5 px-1.5 rounded-full bg-green-500 text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                        {unreadCounts[user._id] > 99 ? '99+' : unreadCounts[user._id]}
+                      </span>
+                    )}
+
                     {/* Optional: last message time */}
                     {/* <span className="text-[10px] text-gray-400 flex-shrink-0">2m ago</span> */}
-                  </div>
+                </div>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${onlineUsers?.includes(user._id) ? 'bg-green-400' : 'bg-gray-300'}`} />
                     <p className="text-xs text-gray-400 truncate">
@@ -287,9 +303,23 @@ function SideBar() {
                 </div>
 
                 {/* Arrow indicator on hover */}
-                <div className={`flex-shrink-0 transition-opacity ${selectedUser?._id === user._id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
-                  <svg className="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                <div className={`flex-shrink-0 transition-opacity ${
+                  selectedUser?._id === user._id
+                    ? 'opacity-100'
+                    : 'opacity-0 group-hover:opacity-100'
+                }`}>
+                  <svg
+                    className="w-4 h-4 text-cyan-400"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M8.25 4.5l7.5 7.5-7.5 7.5"
+                    />
                   </svg>
                 </div>
               </div>
